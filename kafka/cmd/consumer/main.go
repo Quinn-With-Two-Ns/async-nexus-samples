@@ -13,7 +13,7 @@ import (
 
 	"go.temporal.io/sdk/client"
 
-	app "github.com/temporalio/nexus-kafka-sample/internal"
+	app "github.com/temporalio/async-nexus-samples/kafka/internal"
 )
 
 func main() {

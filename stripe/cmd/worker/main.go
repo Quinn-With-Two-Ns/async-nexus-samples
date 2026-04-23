@@ -12,10 +12,15 @@ import (
 	"go.temporal.io/sdk/client"
 	"go.temporal.io/sdk/worker"
 
-	app "github.com/temporalio/nexus-kafka-sample/internal"
+	app "github.com/temporalio/async-nexus-samples/stripe/internal"
 )
 
 func main() {
+	if app.StripeAPIKey() == "" {
+		slog.Error("STRIPE_API_KEY environment variable is required")
+		os.Exit(1)
+	}
+
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer cancel()
 
@@ -48,10 +53,11 @@ func main() {
 	}
 	logger.Info("Nexus endpoint registered", "endpoint", app.NexusEndpoint, "taskQueue", app.TaskQueue)
 
-	// Create the worker.
+	sc := app.NewStripeClient()
+
 	w := worker.New(c, app.TaskQueue, worker.Options{})
 	w.RegisterWorkflow(app.CallerWorkflow)
-	w.RegisterNexusService(app.NewGreetService())
+	w.RegisterNexusService(app.NewPaymentService(sc))
 
 	logger.Info("Starting worker", "taskQueue", app.TaskQueue)
 	if err := w.Run(worker.InterruptCh()); err != nil {
